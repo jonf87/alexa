@@ -43,7 +43,7 @@ button.b:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #yes{background:var(--gold);color:#3a0c1b;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 #yes:hover{transform:scale(1.06)}
 #no{background:rgba(255,255,255,.16);color:#fff;transition:left .25s,top .25s}
-#no.run{position:fixed;z-index:20}
+#no.run{position:fixed;z-index:20;background:#5a1429;box-shadow:0 0 0 2px rgba(255,255,255,.55),0 6px 18px rgba(0,0,0,.35)}
 
 .done{display:none;text-align:center;gap:10px;justify-items:center}
 .said-yes .env,.said-yes .btns,.said-yes .hint,.said-yes #title{display:none}
@@ -53,12 +53,12 @@ button.b:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 .heart{position:fixed;pointer-events:none;z-index:30}
 @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
-.octo{position:absolute;left:-34px;bottom:-30px;width:clamp(84px,24vw,110px);z-index:6;pointer-events:none;animation:bob 2.6s ease-in-out infinite;transform-origin:50% 90%}
-.open .octo{animation:hop .6s ease-out .2s,bob 2.6s ease-in-out .8s infinite}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+.octo{position:absolute;left:-34px;bottom:-30px;width:clamp(84px,24vw,110px);z-index:6;pointer-events:none;animation:bob 4.5s ease-in-out infinite;transform-origin:50% 90%}
+.open .octo{animation:hop .7s ease-out .2s,bob 4.5s ease-in-out .9s infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg) scale(1)}50%{transform:translateY(-5px) rotate(2deg) scale(1.03,.98)}}
 @keyframes hop{0%{transform:translateY(0)}40%{transform:translateY(-22px) rotate(-8deg)}100%{transform:translateY(0)}}
 .hug{position:relative;width:150px}
-.hug .o{width:150px;height:150px;animation:bob 2.6s ease-in-out infinite}
+.hug .o{width:150px;height:150px;animation:bob 4.5s ease-in-out infinite}
 .hug .h{position:absolute;width:52px;height:52px;left:49px;bottom:6px;animation:beat 1.2s ease-in-out infinite}
 .reach{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:25;overflow:visible}
 html,body{touch-action:none}
@@ -67,22 +67,26 @@ html,body{touch-action:none}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="octo" viewBox="0 0 120 120">
-  <g fill="none" stroke="#ff7a6b" stroke-width="11" stroke-linecap="round">
-    <path d="M30 62C18 80 10 92 22 102c6 4 10-4 4-8"/>
-    <path d="M44 66c-6 20-10 34 0 42 6 3 8-4 3-7"/>
-    <path d="M58 68c0 20-2 34 6 42 6 3 8-4 3-6"/>
-    <path d="M72 66c8 20 12 32 6 42-4 5-9 0-6-4"/>
-    <path d="M86 62c14 16 22 28 12 38-6 4-10-2-5-6"/>
+  <defs><linearGradient id="og" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fa882"/><stop offset="1" stop-color="#34543f"/></linearGradient></defs>
+  <g fill="none" stroke="#2c4434" stroke-linecap="round">
+    <path stroke-width="9" d="M30 60C12 66 4 84 12 96s18 2 10-6"/>
+    <path stroke-width="9" d="M38 64C26 82 28 100 18 112"/>
+    <path stroke-width="9" d="M50 66c-4 18 6 30-4 44-4 5-9 1-6-3"/>
+    <path stroke-width="9" d="M70 66c4 18-6 30 4 44 4 5 9 1 6-3"/>
+    <path stroke-width="9" d="M82 64c12 18 10 36 20 48"/>
+    <path stroke-width="9" d="M90 60c18 6 26 24 18 36s-18 2-10-6"/>
   </g>
-  <path d="M22 62C22 30 40 10 60 10s38 20 38 52c0 10-76 10-76 0z" fill="#ff8a7a"/>
-  <ellipse cx="45" cy="27" rx="10" ry="6" fill="#ffc0b6" transform="rotate(-25 45 27)"/>
-  <circle cx="46" cy="47" r="9" fill="#fff"/><circle cx="74" cy="47" r="9" fill="#fff"/>
-  <circle cx="47" cy="49" r="5" fill="#3a0c1b"/><circle cx="75" cy="49" r="5" fill="#3a0c1b"/>
-  <circle cx="49" cy="46.5" r="1.8" fill="#fff"/><circle cx="77" cy="46.5" r="1.8" fill="#fff"/>
-  <ellipse cx="35" cy="59" rx="6" ry="3.5" fill="#ff4f73" opacity=".55"/><ellipse cx="85" cy="59" rx="6" ry="3.5" fill="#ff4f73" opacity=".55"/>
-  <path d="M54 59q6 6 12 0" fill="none" stroke="#3a0c1b" stroke-width="2.5" stroke-linecap="round"/>
+  <g fill="#a9c79a" opacity=".7"><circle cx="13" cy="88" r="1.8"/><circle cx="24" cy="100" r="1.8"/><circle cx="46" cy="96" r="1.8"/><circle cx="74" cy="96" r="1.8"/><circle cx="96" cy="100" r="1.8"/><circle cx="107" cy="88" r="1.8"/></g>
+  <path d="M28 60C24 30 40 6 60 6s36 24 32 54c-2 9-62 9-64 0z" fill="url(#og)"/>
+  <g fill="none" stroke="#2c4434" stroke-width="1.4" opacity=".55" stroke-linecap="round"><path d="M44 12c-6 10-8 22-6 34"/><path d="M76 12c6 10 8 22 6 34"/><path d="M60 8v14"/></g>
+  <g fill="none" stroke="#4d7458" stroke-width="5" stroke-linecap="round">
+    <path d="M44 64c-2 8 2 12-1 20"/><path d="M52 66c0 9 3 14 0 24"/><path d="M60 66c0 10-3 16 0 28"/><path d="M68 66c0 9-3 14 0 24"/><path d="M76 64c2 8-2 12 1 20"/>
+  </g>
+  <g fill="#e6ff6b" opacity=".3"><circle cx="47" cy="44" r="11"/><circle cx="73" cy="44" r="11"/><circle cx="60" cy="28" r="7"/></g>
+  <g fill="#e6ff6b"><circle cx="47" cy="44" r="7.5"/><circle cx="73" cy="44" r="7.5"/><circle cx="60" cy="28" r="4.8"/><circle cx="39" cy="28" r="3.2"/><circle cx="81" cy="28" r="3.2"/><circle cx="60" cy="53" r="2.6"/></g>
+  <g fill="#14090f"><ellipse cx="47" cy="44" rx="1.5" ry="6"/><ellipse cx="73" cy="44" rx="1.5" ry="6"/><ellipse cx="60" cy="28" rx="1" ry="3.8"/><ellipse cx="39" cy="28" rx=".8" ry="2.5"/><ellipse cx="81" cy="28" rx=".8" ry="2.5"/><ellipse cx="60" cy="53" rx=".7" ry="2"/></g>
 </symbol></svg>
-<svg id="reach" class="reach" aria-hidden="true"><path id="arm" fill="#ff7a6b"/><g id="sk" fill="#ffc0b6"></g></svg>
+<svg id="reach" class="reach" aria-hidden="true"><path id="arm" fill="#3e6149"/><g id="sk" fill="#a9c79a" opacity=".75"></g></svg>
 <main id="app">
   <h1 id="title">You've got mail</h1>
   <button class="env" id="env" aria-label="Open the envelope">
@@ -146,14 +150,35 @@ html,body{touch-action:none}
 
   const dodge = e => {
     e.preventDefault();
-    const r = no.getBoundingClientRect(), pad = 16;
-    const w = innerWidth - r.width - pad, h = innerHeight - r.height - pad;
-    let x, y, tries = 0;
-    do { x = pad + Math.random() * (w - pad); y = pad + Math.random() * (h - pad); tries++; }
-    while (tries < 20 && Math.hypot(x - r.left, y - r.top) < 140);
-    no.classList.add('run');
-    no.style.left = x + 'px'; no.style.top = y + 'px';
+    const r = no.getBoundingClientRect(), pad = 14, gap = 12;
     no.textContent = lines[dodges++ % lines.length];
+    const bw = no.offsetWidth, bh = no.offsetHeight;
+    const keep = ['.env', '.letter', '#yes', '.octo'].map(q => {
+      const k = document.querySelector(q)?.getBoundingClientRect(), g = q === '#yes' ? 40 : 0;
+      return k && { left: k.left - g, right: k.right + g, top: k.top - g, bottom: k.bottom + g };
+    }).filter(Boolean);
+    const hits = (x, y) => keep.some(k => x < k.right + gap && x + bw > k.left - gap && y < k.bottom + gap && y + bh > k.top - gap);
+    let best = null;
+    for (let i = 0; i < 200; i++) {
+      const x = pad + Math.random() * Math.max(0, innerWidth - bw - pad * 2);
+      const y = pad + Math.random() * Math.max(0, innerHeight - bh - pad * 2);
+      if (hits(x, y)) continue;
+      const d = Math.hypot(x - r.left, y - r.top);
+      if (!best || (best.d < 120 && d > best.d)) best = { x, y, d };
+      if (d >= 120) break;
+    }
+    if (!best) {
+      // Cramped screen: take the spot that covers the least, weighting the letter and Yes heavily
+      const wt = [1, 50, 50, 3], area = (x, y, k) => Math.max(0, Math.min(x + bw, k.right) - Math.max(x, k.left)) * Math.max(0, Math.min(y + bh, k.bottom) - Math.max(y, k.top));
+      let low = Infinity;
+      for (let gx = pad; gx <= innerWidth - bw - pad; gx += 8)
+        for (let gy = pad; gy <= innerHeight - bh - pad; gy += 8) {
+          const c = keep.reduce((m, k, i) => m + wt[i] * area(gx, gy, k), 0) + (Math.hypot(gx - r.left, gy - r.top) < 60 ? 1e6 : 0);
+          if (c < low) { low = c; best = { x: gx, y: gy }; }
+        }
+    }
+    no.classList.add('run');
+    no.style.left = best.x + 'px'; no.style.top = best.y + 'px';
     yes.style.transform = `scale(${Math.min(1 + dodges * 0.08, 1.6)})`;
     if (dodges === 1) ping('She went for the No button');
   };
@@ -195,8 +220,8 @@ html,body{touch-action:none}
   let tgt = null, cur = null, prog = 0, held = false, raf = 0, downAt = 0;
   const root = () => {
     const el = document.querySelector(state.yes ? '.hug .o' : '.octo'), r = el.getBoundingClientRect();
-    const side = cur && cur.x < r.left + r.width / 2 ? 0.2 : 0.8;
-    return { x: r.left + r.width * side, y: r.top + r.height * 0.6, k: r.width / 120 };
+    const side = cur && cur.x < r.left + r.width / 2 ? 0.25 : 0.75;
+    return { x: r.left + r.width * side, y: r.top + r.height * 0.55, k: r.width / 120 };
   };
   const draw = time => {
     const o = root(), tip = { x: o.x + (cur.x - o.x) * prog, y: o.y + (cur.y - o.y) * prog };
@@ -207,7 +232,7 @@ html,body{touch-action:none}
     const pt = t => { const u = 1 - t; return {
       x: u * u * u * o.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * tip.x,
       y: u * u * u * o.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * tip.y }; };
-    const N = 36, W = 6.5 * o.k, left = [], right = [], dots = [];
+    const N = 36, W = 5.5 * o.k, left = [], right = [], dots = [];
     for (let i = 0; i <= N; i++) {
       const t = i / N, p = pt(t), q = pt(Math.min(t + 0.01, 1)), b = pt(Math.max(t - 0.01, 0));
       let tx = q.x - b.x, ty = q.y - b.y; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
