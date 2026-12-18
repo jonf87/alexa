@@ -48,6 +48,7 @@ button.b:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .done{display:none;text-align:center;gap:10px;justify-items:center}
 .said-yes .env,.said-yes .btns,.said-yes .hint,.said-yes #title{display:none}
 .said-yes .done{display:grid}
+#app.said-yes{align-self:start;padding-top:max(16px,6vh)}
 .done h2{font:400 clamp(34px,8vw,52px)/1.05 "Yeseva One",Georgia,serif;margin:0}
 .done p{margin:0;font-size:17px;max-width:30ch}
 
@@ -92,7 +93,12 @@ html,body{touch-action:none}
 {
   const app = document.getElementById('app'), env = document.getElementById('env'), hint = document.getElementById('hint');
   const yes = document.getElementById('yes'), no = document.getElementById('no');
-  const lines = ['Are you sure?', 'Think again', 'Nope, wrong button', 'Try the other one', 'Not an option'];
+  const lines = ['Are you sure?', 'Think again', 'Nope, wrong button', 'Try the other one', 'Not an option',
+    'The octopus says no', 'Error 404: No not found', 'Nice try', "That was a typo, right?", 'The sauce is already simmering',
+    'Too slow!', 'I made garlic bread', 'Have you considered: Yes', 'Catch me if you can', 'Really??',
+    'Pasta la vista, No', 'The tentacles disagree', 'Wrong button, Alexa', 'No is on vacation', 'Bolognese waits for no one'];
+  let bag = [];
+  const nextLine = () => { if (!bag.length) bag = lines.map((_, i) => i).sort(() => Math.random() - 0.5); return lines[bag.pop()]; };
   let state = { open: false, yes: false }, dodges = 0;
   const KEY = '0a8d544d-2d79-4c7e-a144-9f018e02ec6a';
   const ping = msg => {
@@ -123,7 +129,7 @@ html,body{touch-action:none}
   const dodge = e => {
     e.preventDefault();
     const r = no.getBoundingClientRect(), pad = 14, gap = 12;
-    no.textContent = lines[dodges++ % lines.length];
+    dodges++; no.textContent = nextLine();
     const bw = no.offsetWidth, bh = no.offsetHeight;
     const keep = ['.env', '.letter', '#yes', '#bodyT'].map(q => {
       const k = document.querySelector(q)?.getBoundingClientRect(), g = q === '#yes' ? 40 : 0;
@@ -233,7 +239,12 @@ html,body{touch-action:none}
     <ellipse cx="-24" cy="-14" rx="6.5" ry="9" fill="${INK}"/><ellipse cx="20" cy="-10" rx="6.5" ry="9" fill="${INK}"/>
     <ellipse id="pl" cx="-24" cy="-14" rx="2.6" ry="4" fill="${SUCK}"/><ellipse id="pr" cx="20" cy="-10" rx="2.6" ry="4" fill="${SUCK}"/>
   </g>`;
-  const armsG = bodyG.querySelector('.arms'), baseArms = [[-34, -2.6, 70, -1], [-14, -2.2, 54, 1], [30, -0.5, 58, -1], [44, -0.2, 76, 1]].map(([x, a, len, dir], i) => ({ T: mkT(armsG), x, a, len, dir, ph: i * 2.3 }));
+  const armsG = bodyG.querySelector('.arms');
+  const hidden = [[-34, -2.6 + 2 * Math.PI, 70, -1], [-14, -2.2 + 2 * Math.PI, 54, 1], null, null, null, null, [30, -0.5, 58, -1], [44, -0.2, 76, 1]];
+  const baseArms = hidden.map((h, i) => {
+    const ra = 2.6 - i * (2.0 / 7), rx = -36 + i * (76 / 7), rdir = ra > Math.PI / 2 ? 1 : -1;
+    return { T: mkT(armsG), h: h || [rx, ra, 0, rdir], r: [rx, ra, 92 + (i % 2) * 12, rdir], ph: i * 2.3 };
+  });
   const bodyT = document.getElementById('bodyT'), pl = document.getElementById('pl'), pr = document.getElementById('pr');
   let amb = [];
   const layout = () => {
@@ -251,32 +262,47 @@ html,body{touch-action:none}
   layout();
   addEventListener('resize', layout);
   const arm = mkT(armG);
-  let ptr = null, tgt = null, cur = null, prog = 0, held = false, over = false, downAt = -1e9, grab = 0, grabAt = null, lift = 0, last = 0;
+  let ptr = null, tgt = null, cur = null, prog = 0, held = false, over = false, downAt = -1e9, grab = 0, grabAt = null, rv = 0, last = 0;
+  let gStart = -1e9, g0 = 0;
+  const grabEnv = now => {
+    const t = (now - gStart) / 1000;
+    if (t < 0) return 0;
+    if (t < 0.25) return g0 + (1 - g0) * (1 - Math.pow(1 - t / 0.25, 3));
+    if (t < 0.8) return 1;
+    if (t < 2.2) { const u = (t - 0.8) / 1.4; return 1 - u * u * (3 - 2 * u); }
+    return 0;
+  };
   const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const ease = (rate, dt) => 1 - Math.pow(1 - rate, dt * 60);
   const frame = ms => {
     const time = still ? 0 : ms / 1000, dt = Math.min((ms - (last || ms)) / 1000, 0.25); last = ms;
     const W = innerWidth, H = innerHeight, happy = state.yes ? 1.7 : 1;
-    // body position: rises a little on Yes, hops on a grab
-    lift += ((state.yes ? 46 : 0) - lift) * ease(0.06, dt);
-    // size the octopus to the free space under the buttons/text so it never covers them
-    const below = Math.max(...(state.yes ? ['.done'] : ['.btns', '#hint']).map(q => document.querySelector(q)?.getBoundingClientRect().bottom || 0));
-    const room = H - below - 8 - lift;
-    const sc = Math.max(0.45, Math.min(1.25, W / 520, room / 128)), bx = W / 2, by = H + 8 - lift - grab * 22 + Math.sin(time * 1.3) * 3;
+    grab = grabEnv(performance.now());
+    // peeking: sized to the free space under the buttons; on Yes he rises all the way out and shows himself
+    rv += ((state.yes ? 1 : 0) - rv) * ease(0.035, dt);
+    const R = rv * rv * (3 - 2 * rv), lerp = (a, b) => a + (b - a) * R;
+    const btm = q => document.querySelector(q)?.getBoundingClientRect().bottom || 0;
+    const scH = Math.max(0.45, Math.min(1.25, W / 520, (H - Math.max(btm('.btns'), btm('#hint')) - 8) / 128));
+    const scR = Math.max(0.5, Math.min(1.5, W / 340, (H - btm('.done') - 12) / 218));
+    const sc = lerp(scH, scR), bx = W / 2;
+    const by = lerp(H + 8, H - 98 * scR - 6) - grab * 22 + Math.sin(time * 1.3) * 3;
     bodyT.setAttribute('transform', `translate(${bx.toFixed(1)} ${by.toFixed(1)}) scale(${sc.toFixed(3)}) rotate(${(Math.sin(time * 0.9) * 3).toFixed(2)})`);
     if (ptr) {
       const dx = ptr.x - bx, dy = ptr.y - (by - 30 * sc), d = Math.hypot(dx, dy) || 1, ox = dx / d * 3.2, oy = dy / d * 4.5;
       pl.setAttribute('transform', `translate(${ox.toFixed(2)} ${oy.toFixed(2)})`); pr.setAttribute('transform', `translate(${ox.toFixed(2)} ${oy.toFixed(2)})`);
     }
-    for (const t of baseArms) {
-      const n = 24, st = t.len / n, pts = [[t.x, 6]];
-      let x = t.x, y = 6;
+    baseArms.forEach((t, i) => {
+      const ax = lerp(t.h[0], t.r[0]), aa = lerp(t.h[1], t.r[1]), len = lerp(t.h[2], t.r[2]), dir = lerp(t.h[3], t.r[3]);
+      if (len < 2) { t.T.path.setAttribute('d', ''); t.T.sg.innerHTML = ''; return; }
+      const wave = i === 7 ? R * 0.9 * Math.sin(time * 4.5) - R * 1.3 : 0;
+      const n = 26, st = len / n, pts = [[ax, 2]];
+      let x = ax, y = 2;
       for (let j = 1; j <= n; j++) {
-        const f = j / n, ang = t.a + 0.35 * happy * Math.sin(time * 1.4 * happy + t.ph - f * 4) * f + t.dir * 3.4 * smooth(0.6, 1, f);
+        const f = j / n, ang = aa + wave * f + 0.35 * happy * Math.sin(time * 1.4 * happy + t.ph - f * 4) * f + dir * 3.4 * smooth(0.6, 1, f);
         x += Math.cos(ang) * st; y += Math.sin(ang) * st; pts.push([x, y]);
       }
-      drawT(t.T, pts, 9, 1.6);
-    }
+      drawT(t.T, pts, lerp(9, 10.5), 1.6);
+    });
     // ambient tentacles
     for (const t of amb) {
       const n = 46, st = t.len / n, pts = [[t.x, t.y]];
@@ -320,7 +346,6 @@ html,body{touch-action:none}
       }
       drawT(arm, pts, 13 * sc, 1.8);
     } else { arm.path.setAttribute('d', ''); arm.sg.innerHTML = ''; if (!goal) prog = 0; }
-    grab *= Math.pow(0.95, dt * 60);
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
@@ -332,7 +357,7 @@ html,body{touch-action:none}
   });
   addEventListener('pointerdown', e => {
     held = true; downAt = performance.now(); aim(e);
-    grab = 1; grabAt = { x: e.clientX, y: e.clientY };
+    g0 = grab; gStart = performance.now(); grabAt = { x: e.clientX, y: e.clientY };
   });
   for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { held = false; });
   document.addEventListener('pointerout', e => { if (!e.relatedTarget) over = false; });
