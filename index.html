@@ -58,7 +58,7 @@ button.b:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @keyframes fly{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 .done svg{animation:beat 1.2s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){*:not(.heart){transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -133,9 +133,8 @@ button.b:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   no.addEventListener('click', dodge);
 
   const burst = (cx, cy) => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const cols = ['#f2b84b', '#f6c9d2', '#ffffff', '#ff6b8a'];
-    for (let i = 0; i < 40; i++) {
+    const cols = ['#ffd700', '#ffe14d', '#ffc400', '#fff07a'];
+    for (let i = 0; i < 60; i++) {
       const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'heart');
       s.innerHTML = `<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z" fill="${cols[i % cols.length]}"/>`;
