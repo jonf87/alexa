@@ -53,20 +53,16 @@ button.b:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 .heart{position:fixed;pointer-events:none;z-index:30}
 @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
-.octo{position:absolute;left:-64px;bottom:-62px;width:clamp(140px,36vw,180px);height:auto;aspect-ratio:1;overflow:visible;z-index:6;pointer-events:none;animation:bob 4.5s ease-in-out infinite;transform-origin:50% 90%}
-.open .octo{animation:hop .7s ease-out .2s,bob 4.5s ease-in-out .9s infinite}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg) scale(1)}50%{transform:translateY(-5px) rotate(2deg) scale(1.03,.98)}}
-@keyframes hop{0%{transform:translateY(0)}40%{transform:translateY(-22px) rotate(-8deg)}100%{transform:translateY(0)}}
-.hug{position:relative;width:210px;height:210px}
-.hug .o{width:210px;height:210px;overflow:visible;animation:bob 4.5s ease-in-out infinite}
-.hug .h{position:absolute;width:44px;height:44px;left:83px;top:128px;filter:drop-shadow(0 0 8px rgba(255,215,0,.6));animation:beat 1.2s ease-in-out infinite}
-.reach{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:25;overflow:visible}
+.sea,.reach{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.sea{z-index:0}main{position:relative;z-index:1}.reach{z-index:25}
+.bigheart{width:110px;height:110px;animation:beat 1.2s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(255,215,0,.45))}
 html,body{touch-action:none}
 @media (prefers-reduced-motion:reduce){*:not(.heart){transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<svg id="reach" class="reach" aria-hidden="true"><g id="ink"></g><path id="arm" fill="#2f4d3a"/><g id="sk" fill="#8fa383" opacity=".6"></g></svg>
+<svg id="sea" class="sea" aria-hidden="true"></svg>
+<svg id="reach" class="reach" aria-hidden="true"><g id="armG"></g><g id="octoBody"></g></svg>
 <main id="app">
   <h1 id="title">You've got mail</h1>
   <button class="env" id="env" aria-label="Open the envelope">
@@ -79,7 +75,6 @@ html,body{touch-action:none}
     </div>
     <div class="front"></div>
     <div class="flap"></div>
-    <svg class="octo beast" aria-hidden="true"></svg>
     <svg class="seal" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="26" fill="#b3263f"/><circle cx="27" cy="27" r="21" fill="none" stroke="#8e1f3f" stroke-width="2"/><path d="M27 37s-10-6.2-10-12.6A5.6 5.6 0 0 1 27 21a5.6 5.6 0 0 1 10 3.4C37 30.8 27 37 27 37z" fill="#f6c9d2"/></svg>
   </button>
   <div class="btns">
@@ -88,10 +83,7 @@ html,body{touch-action:none}
   </div>
   <p class="hint" id="hint">Tap the envelope to open it</p>
   <section class="done" aria-live="polite">
-    <div class="hug" aria-hidden="true">
-      <svg class="o beast"></svg>
-      <svg class="h" viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z" fill="#ffd700"/></svg>
-    </div>
+    <svg class="bigheart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z" fill="#ffd700"/></svg>
     <h2>It's a date!</h2>
     <p>You just made my day. I'll text you the details.</p>
   </section>
@@ -133,7 +125,7 @@ html,body{touch-action:none}
     const r = no.getBoundingClientRect(), pad = 14, gap = 12;
     no.textContent = lines[dodges++ % lines.length];
     const bw = no.offsetWidth, bh = no.offsetHeight;
-    const keep = ['.env', '.letter', '#yes', '.octo'].map(q => {
+    const keep = ['.env', '.letter', '#yes', '#bodyT'].map(q => {
       const k = document.querySelector(q)?.getBoundingClientRect(), g = q === '#yes' ? 40 : 0;
       return k && { left: k.left - g, right: k.right + g, top: k.top - g, bottom: k.bottom + g };
     }).filter(Boolean);
@@ -196,181 +188,151 @@ html,body{touch-action:none}
   render();
 
 
-  // ---- The Beast: procedurally drawn, tentacles writhe, eyes follow the pointer ----
-  const NS = 'http://www.w3.org/2000/svg';
-  const BACK = [
-    { x: 70, y: 82, a: 205, len: 95, w: 7, curl: -2.2 }, { x: 130, y: 82, a: -25, len: 95, w: 7, curl: 2.2 },
-    { x: 66, y: 96, a: 165, len: 125, w: 10, curl: -1.8 }, { x: 134, y: 96, a: 15, len: 125, w: 10, curl: 1.8 },
-    { x: 72, y: 102, a: 128, len: 115, w: 10, curl: -1.4 }, { x: 128, y: 102, a: 52, len: 115, w: 10, curl: 1.4 },
-    { x: 84, y: 106, a: 104, len: 100, w: 9, curl: 1.6 }, { x: 116, y: 106, a: 76, len: 100, w: 9, curl: -1.6 }
-  ];
-  const FACE = Array.from({ length: 11 }, (_, i) => {
-    const x = 71 + i * 5.8, c = Math.abs(i - 5);
-    const rnd = [0.3, -0.8, 0.6, -0.2, 0.9, -0.5, 0.4, -0.9, 0.1, 0.7, -0.4][i];
-    return { x, y: 97 + (5 - c) * 0.9, a: 90 + (x - 100) * 1.5 + rnd * 12, len: 78 - c * 4 + rnd * 16, w: 4.4 - c * 0.18 + rnd * 0.6, curl: rnd * 2.2 };
-  });
-  [...BACK, ...FACE].forEach((t, i) => { t.ph = i * 1.7; t.sp = 0.6 + (i % 3) * 0.17; t.amp = t.len > 92 ? 0.32 : 0.6; });
-  const tent = (t, time) => {
-    const n = 24, st = t.len / n, L = [], R = [], dots = [];
-    let x = t.x, y = t.y;
-    const pts = [[x, y]];
-    for (let j = 1; j <= n; j++) {
-      const f = j / n, ang = t.a * Math.PI / 180 + t.curl * f * f + t.amp * Math.sin(time * t.sp + t.ph - j * 0.35) * f;
-      x += Math.cos(ang) * st; y += Math.sin(ang) * st; pts.push([x, y]);
-    }
+  // ---- Octopus: peeks up from the bottom edge, tentacles sway from the screen edges,
+  //      one long tentacle follows the cursor, and a click makes them all grab at it ----
+  const NS = 'http://www.w3.org/2000/svg', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const INK = '#1d2a44', SKIN = '#9db3d6', SUCK = '#d6e0f0';
+  const sea = document.getElementById('sea'), armG = document.getElementById('armG'), bodyG = document.getElementById('octoBody');
+  const mkT = parent => {
+    const g = parent.appendChild(document.createElementNS(NS, 'g'));
+    const path = g.appendChild(document.createElementNS(NS, 'path'));
+    path.setAttribute('fill', SKIN); path.setAttribute('stroke', INK); path.setAttribute('stroke-width', '2.6'); path.setAttribute('stroke-linejoin', 'round');
+    const sg = g.appendChild(document.createElementNS(NS, 'g'));
+    sg.setAttribute('fill', SUCK); sg.setAttribute('stroke', INK); sg.setAttribute('stroke-width', '1.2');
+    return { g, path, sg };
+  };
+  // Draw a tapered, outlined tentacle with ring suckers along one side, through the points pts
+  const drawT = (T, pts, w0, w1) => {
+    const n = pts.length - 1, L = [], R = [], cum = [0];
+    for (let j = 1; j <= n; j++) cum.push(cum[j - 1] + Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]));
+    const tot = cum[n] || 1, nor = [], wid = [];
     for (let j = 0; j <= n; j++) {
       const a = pts[Math.max(j - 1, 0)], b = pts[Math.min(j + 1, n)];
       let tx = b[0] - a[0], ty = b[1] - a[1]; const d = Math.hypot(tx, ty) || 1; tx /= d; ty /= d;
-      const w = t.w * Math.pow(1 - j / n, 0.8) + 0.5, nx = -ty * w, ny = tx * w, [px, py] = pts[j];
-      L.push(`${(px + nx).toFixed(1)} ${(py + ny).toFixed(1)}`); R.unshift(`${(px - nx).toFixed(1)} ${(py - ny).toFixed(1)}`);
-      if (j > 2 && j < n - 3 && j % 2 === 0)
-        dots.push(`<circle cx="${(px + nx * 0.55).toFixed(1)}" cy="${(py + ny * 0.55).toFixed(1)}" r="${(w * 0.3).toFixed(2)}"/>`);
+      const w = w0 + (w1 - w0) * Math.pow(cum[j] / tot, 0.9);
+      nor.push([-ty, tx]); wid.push(w);
+      L.push(`${(pts[j][0] - ty * w).toFixed(1)} ${(pts[j][1] + tx * w).toFixed(1)}`);
+      R.unshift(`${(pts[j][0] + ty * w).toFixed(1)} ${(pts[j][1] - tx * w).toFixed(1)}`);
     }
-    return [`M${L.join('L')}A.5 .5 0 0 1 ${R.join('L')}Z`, dots.join('')];
+    T.path.setAttribute('d', `M${L.join('L')}A${w1} ${w1} 0 0 1 ${R.join('L')}Z`);
+    let out = '', next = tot * 0.05, j = 0;
+    while (next < tot * 0.93) {
+      while (j < n - 1 && cum[j + 1] < next) j++;
+      const w = wid[j], r = Math.max(1.3, w * 0.3), [nx, ny] = nor[j];
+      out += `<circle cx="${(pts[j][0] + nx * w * 0.5).toFixed(1)}" cy="${(pts[j][1] + ny * w * 0.5).toFixed(1)}" r="${r.toFixed(1)}"/>`;
+      next += Math.max(4.5, r * 2.7);
+    }
+    T.sg.innerHTML = out;
   };
-  const beasts = [...document.querySelectorAll('.beast')].map((svg, bi) => {
-    const p = 'b' + bi;
-    svg.setAttribute('viewBox', '0 0 200 200');
-    svg.innerHTML = `<defs>
-      <radialGradient id="${p}hg" cx=".42" cy=".28" r=".8"><stop offset="0" stop-color="#9cc290"/><stop offset=".5" stop-color="#4a7457"/><stop offset="1" stop-color="#1c3226"/></radialGradient>
-      <linearGradient id="${p}fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f6049"/><stop offset=".6" stop-color="#4f735a"/><stop offset="1" stop-color="#263b2d"/></linearGradient>
-      <radialGradient id="${p}eg"><stop offset="0" stop-color="#fffbd0"/><stop offset=".5" stop-color="#ffe066"/><stop offset="1" stop-color="#e0a326"/></radialGradient>
-      <filter id="${p}sk" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="4" result="n"/>
-        <feColorMatrix in="n" values="0 0 0 0 .03  0 0 0 0 .07  0 0 0 0 .05  1.9 0 0 0 -.82" result="sp"/><feComposite in="sp" in2="SourceGraphic" operator="in" result="s2"/>
-        <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="s2"/></feMerge></filter>
-      <filter id="${p}gl" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    </defs>
-    <g class="bk" fill="#2a4535" stroke="#5f7f62" stroke-opacity=".35" stroke-width=".6"></g><g class="bks" fill="#7f9474" opacity=".55"></g>
-    <g filter="url(#${p}sk)">
-      <path d="M60 98C46 76 44 40 64 20 80 4 118 0 136 16c20 18 20 58 4 82-14 16-66 16-80 0z" fill="url(#${p}hg)" stroke="#9fbf93" stroke-opacity=".3" stroke-width=".8"/>
-      <g fill="none" stroke="#07100b" stroke-width="1.2" stroke-linecap="round" opacity=".35">
-        <path d="M68 36c8-6 14 2 22-4s12-8 20-2 14 6 22 0"/><path d="M62 54c10-4 16 4 26 0s14-6 22-1 14 4 26-1"/>
-        <path d="M78 16c4 6 2 12 6 17"/><path d="M122 14c-3 6 0 12-5 18"/><path d="M98 20c3 6-2 10 2 15"/>
-        <path d="M72 44c3 3 2 6 5 8"/><path d="M128 44c-3 3-2 6-5 8"/><path d="M90 62c4-2 8 0 10-2s6-2 10 0"/>
-      </g>
-    </g>
-    <ellipse cx="86" cy="28" rx="11" ry="4.5" fill="#d6ead0" opacity=".2" transform="rotate(-32 86 28)"/>
-    <ellipse cx="113" cy="21" rx="4" ry="2" fill="#d6ead0" opacity=".22" transform="rotate(20 113 21)"/>
-    <ellipse cx="82" cy="80" rx="13" ry="12" fill="#0b1610" opacity=".55"/><ellipse cx="118" cy="80" rx="13" ry="12" fill="#0b1610" opacity=".55"/>
-    <g class="eyes" filter="url(#${p}gl)"><circle cx="77" cy="50" r="3" fill="#ffd45a"/><circle cx="123" cy="50" r="3" fill="#ffd45a"/></g>
-    <g fill="#1a0f05"><circle cx="77" cy="50" r="1.3"/><circle cx="123" cy="50" r="1.3"/></g>
-    <g class="me">
-      <g filter="url(#${p}gl)"><circle cx="82" cy="80" r="10" fill="url(#${p}eg)"/><circle cx="118" cy="80" r="10" fill="url(#${p}eg)"/></g>
-      <g class="fl" filter="url(#${p}gl)" opacity="0"><circle cx="82" cy="80" r="13" fill="#fff4a0"/><circle cx="118" cy="80" r="13" fill="#fff4a0"/></g>
-      <g class="pu"><circle cx="82" cy="80.5" r="5" fill="#140c04"/><circle cx="118" cy="80.5" r="5" fill="#140c04"/>
-        <circle cx="84" cy="78" r="1.8" fill="#fff"/><circle cx="120" cy="78" r="1.8" fill="#fff"/><circle cx="80.5" cy="82.5" r=".8" fill="#fff" opacity=".8"/><circle cx="116.5" cy="82.5" r=".8" fill="#fff" opacity=".8"/></g>
-    </g>
-<ellipse cx="100" cy="99" rx="26" ry="6" fill="#1c3226" opacity=".8"/><g class="fc" fill="url(#${p}fg)" stroke="#0a140e" stroke-opacity=".7" stroke-width=".7"></g><g class="fcs" fill="#a3b896" opacity=".5"></g>`;
-    const q = c => svg.querySelector(c);
-    const mk = (g, k) => (k ? FACE : BACK).map(() => g.appendChild(document.createElementNS(NS, 'path')));
-    return { svg, bk: mk(q('.bk'), 0), fc: mk(q('.fc'), 1), bks: q('.bks'), fcs: q('.fcs'), pu: q('.pu'), eyes: q('.eyes'), fl: q('.fl'), me: q('.me') };
-  });
-  let ptr = null, flare = 0;
-  addEventListener('pointermove', e => { ptr = { x: e.clientX, y: e.clientY }; });
-  addEventListener('pointerdown', e => { ptr = { x: e.clientX, y: e.clientY }; });
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The peeking octopus head
+  bodyG.innerHTML = `<g id="bodyT"><g class="arms"></g>
+    <path d="M-30 2C-46-24-46-62-30-92c12-22 40-30 58-16 18 14 18 44 8 66-8 18-10 30-4 44z" fill="${SKIN}" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M30-104c14 14 14 42 4 62-7 15-9 28-4 42h-10c-4-14-2-28 4-42 9-20 10-44 6-62z" fill="#86a0c9"/>
+    <path d="M-24-80c4-14 16-22 30-22" fill="none" stroke="#c9d7ec" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="-24" cy="-14" r="14" fill="${SKIN}" stroke="${INK}" stroke-width="3"/><circle cx="20" cy="-10" r="14" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>
+    <ellipse cx="-24" cy="-14" rx="6.5" ry="9" fill="${INK}"/><ellipse cx="20" cy="-10" rx="6.5" ry="9" fill="${INK}"/>
+    <ellipse id="pl" cx="-24" cy="-14" rx="2.6" ry="4" fill="${SUCK}"/><ellipse id="pr" cx="20" cy="-10" rx="2.6" ry="4" fill="${SUCK}"/>
+  </g>`;
+  const armsG = bodyG.querySelector('.arms'), baseArms = [[-34, -2.6, 70, -1], [-14, -2.2, 54, 1], [30, -0.5, 58, -1], [44, -0.2, 76, 1]].map(([x, a, len, dir], i) => ({ T: mkT(armsG), x, a, len, dir, ph: i * 2.3 }));
+  const bodyT = document.getElementById('bodyT'), pl = document.getElementById('pl'), pr = document.getElementById('pr');
+  let amb = [];
+  const layout = () => {
+    const W = innerWidth, H = innerHeight;
+    sea.setAttribute('viewBox', `0 0 ${W} ${H}`); document.getElementById('reach').setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const specs = [
+      [0.05, 1, 0.44, 1], [0.19, 1, 0.3, -1], [0.81, 1, 0.33, 1], [0.95, 1, 0.47, -1],
+      [0.1, 0, 0.24, -1], [0.9, 0, 0.26, 1]
+    ];
+    specs.forEach(([fx, bottom, fl, dir], i) => {
+      const t = amb[i] || (amb[i] = { T: mkT(sea), ph: i * 1.9, sp: 0.7 + (i % 3) * 0.15, dir });
+      Object.assign(t, { x: fx * W, y: bottom ? H + 30 : -30, a0: bottom ? -Math.PI / 2 : Math.PI / 2, len: fl * H + 24, w: Math.max(9, Math.min(15, W / 70)) });
+    });
+  };
+  layout();
+  addEventListener('resize', layout);
+  const arm = mkT(armG);
+  let ptr = null, tgt = null, cur = null, prog = 0, held = false, over = false, downAt = -1e9, grab = 0, grabAt = null, lift = 0, last = 0;
+  const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const ease = (rate, dt) => 1 - Math.pow(1 - rate, dt * 60);
   const frame = ms => {
-    const time = still ? 0 : ms / 1000;
-    for (const b of beasts) {
-      const r = b.svg.getBoundingClientRect();
-      if (!r.width) continue;
-      let dots = '';
-      BACK.forEach((t, i) => { const [d, s2] = tent(t, time); b.bk[i].setAttribute('d', d); dots += s2; });
-      b.bks.innerHTML = dots;
-      let fd = '';
-      FACE.forEach((t, i) => { const [d, s2] = tent(t, time); b.fc[i].setAttribute('d', d); fd += s2; });
-      b.fcs.innerHTML = fd;
-      let ox = 0, oy = 0;
-      if (ptr) {
-        const dx = ptr.x - (r.left + r.width / 2), dy = ptr.y - (r.top + r.height * 0.41), d = Math.hypot(dx, dy) || 1;
-        ox = dx / d * 3; oy = dy / d * 2.5;
-      }
-      b.pu.setAttribute('transform', `translate(${ox.toFixed(2)} ${oy.toFixed(2)})`);
-      b.eyes.setAttribute('opacity', Math.min(1, 0.86 + 0.14 * Math.sin(time * 2.3) + flare).toFixed(2));
-      b.fl.setAttribute('opacity', (flare * 0.7).toFixed(2));
-      const bp = (time % 4.3) / 4.3, lid = still ? 1 : (bp > 0.96 ? Math.abs(bp - 0.98) / 0.02 * 0.9 + 0.1 : 1), wide = 1 + flare * 0.25;
-      b.me.setAttribute('transform', `translate(100 80) scale(${wide.toFixed(3)} ${(lid * wide).toFixed(3)}) translate(-100 -80)`);
-      b.pu.setAttribute('transform', `translate(${ox.toFixed(2)} ${oy.toFixed(2)})`);
+    const time = still ? 0 : ms / 1000, dt = Math.min((ms - (last || ms)) / 1000, 0.25); last = ms;
+    const W = innerWidth, H = innerHeight, happy = state.yes ? 1.7 : 1;
+    // body position: rises a little on Yes, hops on a grab
+    lift += ((state.yes ? 46 : 0) - lift) * ease(0.06, dt);
+    // size the octopus to the free space under the buttons/text so it never covers them
+    const below = Math.max(...(state.yes ? ['.done'] : ['.btns', '#hint']).map(q => document.querySelector(q)?.getBoundingClientRect().bottom || 0));
+    const room = H - below - 8 - lift;
+    const sc = Math.max(0.45, Math.min(1.25, W / 520, room / 128)), bx = W / 2, by = H + 8 - lift - grab * 22 + Math.sin(time * 1.3) * 3;
+    bodyT.setAttribute('transform', `translate(${bx.toFixed(1)} ${by.toFixed(1)}) scale(${sc.toFixed(3)}) rotate(${(Math.sin(time * 0.9) * 3).toFixed(2)})`);
+    if (ptr) {
+      const dx = ptr.x - bx, dy = ptr.y - (by - 30 * sc), d = Math.hypot(dx, dy) || 1, ox = dx / d * 3.2, oy = dy / d * 4.5;
+      pl.setAttribute('transform', `translate(${ox.toFixed(2)} ${oy.toFixed(2)})`); pr.setAttribute('transform', `translate(${ox.toFixed(2)} ${oy.toFixed(2)})`);
     }
-    flare *= 0.94;
+    for (const t of baseArms) {
+      const n = 24, st = t.len / n, pts = [[t.x, 6]];
+      let x = t.x, y = 6;
+      for (let j = 1; j <= n; j++) {
+        const f = j / n, ang = t.a + 0.35 * happy * Math.sin(time * 1.4 * happy + t.ph - f * 4) * f + t.dir * 3.4 * smooth(0.6, 1, f);
+        x += Math.cos(ang) * st; y += Math.sin(ang) * st; pts.push([x, y]);
+      }
+      drawT(t.T, pts, 9, 1.6);
+    }
+    // ambient tentacles
+    for (const t of amb) {
+      const n = 46, st = t.len / n, pts = [[t.x, t.y]];
+      let bias = 0;
+      if (grabAt && grab > 0.01) {
+        const want = Math.atan2(grabAt.y - t.y, grabAt.x - t.x);
+        let df = want - t.a0; while (df > Math.PI) df -= 2 * Math.PI; while (df < -Math.PI) df += 2 * Math.PI;
+        bias = df * grab * 0.85;
+      }
+      let x = t.x, y = t.y;
+      for (let j = 1; j <= n; j++) {
+        const f = j / n;
+        const ang = t.a0 + bias * f + 0.42 * happy * Math.sin(time * t.sp * happy + t.ph - f * 5) * (0.25 + f) + t.dir * 3.8 * smooth(0.76, 1, f) * (1 - grab * 0.6);
+        x += Math.cos(ang) * st * (1 + grab * 0.35); y += Math.sin(ang) * st * (1 + grab * 0.35); pts.push([x, y]);
+      }
+      drawT(t.T, pts, t.w, 2.2);
+    }
+    // the cursor tentacle
+    const goal = held || over || performance.now() - downAt < 700 ? 1 : 0;
+    if (tgt) {
+      prog += (goal - prog) * ease(goal ? (grab > 0.4 ? 0.4 : 0.06) : 0.06, dt);
+      const lag = ease(grab > 0.4 ? 0.45 : 0.09, dt);
+      cur.x += (tgt.x - cur.x) * lag; cur.y += (tgt.y - cur.y) * lag;
+    }
+    if (tgt && prog > 0.01) {
+      const ox = bx + 6 * sc, oy = by - 44 * sc, tx = ox + (cur.x - ox) * prog, ty = oy + (cur.y - oy) * prog;
+      const dx = tx - ox, dy = ty - oy, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+      const waves = Math.max(1.2, Math.min(4.5, L / 200)), A = Math.min(34, L * 0.07) * (1 - grab * 0.7);
+      const pts = [], N = 90;
+      for (let i = 0; i <= N; i++) {
+        const f = i / N, off = Math.sin(Math.PI * f) * (A * Math.sin(f * waves * Math.PI * 2 - time * 3.2) + L * 0.12 * Math.sin(time * 0.7));
+        pts.push([ox + dx * f + nx * off, oy + dy * f + ny * off]);
+      }
+      // hooked tip that curls around the cursor; coils tighter on a grab
+      const a = pts[N - 1], b = pts[N];
+      let ang = Math.atan2(b[1] - a[1], b[0] - a[0]), px = b[0], py = b[1];
+      const turns = 4.2 + grab * 5, M = 26, r0 = 15 - grab * 6;
+      for (let i = 1; i <= M; i++) {
+        const f = i / M, r = r0 * (1 - f * 0.55);
+        ang -= turns / M; px += Math.cos(ang) * r * turns / M; py += Math.sin(ang) * r * turns / M; pts.push([px, py]);
+      }
+      drawT(arm, pts, 13 * sc, 1.8);
+    } else { arm.path.setAttribute('d', ''); arm.sg.innerHTML = ''; if (!goal) prog = 0; }
+    grab *= Math.pow(0.95, dt * 60);
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
-
-  // Tentacle: lazily follows the cursor (or a finger while touching); a click makes it strike
-  const arm = document.getElementById('arm'), sk = document.getElementById('sk'), inkG = document.getElementById('ink');
-  let tgt = null, cur = null, prog = 0, held = false, over = false, downAt = -1e9, strike = 0;
-  const root = () => {
-    const el = document.querySelector(state.yes ? '.hug .o' : '.octo'), r = el.getBoundingClientRect();
-    const side = cur && cur.x < r.left + r.width / 2 ? 0.33 : 0.67;
-    return { x: r.left + r.width * side, y: r.top + r.height * 0.5, k: r.width / 200 };
-  };
-  const draw = time => {
-    const o = root(), tip = { x: o.x + (cur.x - o.x) * prog, y: o.y + (cur.y - o.y) * prog };
-    const dx = tip.x - o.x, dy = tip.y - o.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
-    const sway = 0.22 * (1 - strike * 0.8);
-    const w1 = Math.sin(time * 3) * sway * L, w2 = Math.sin(time * 3 + 2) * sway * L;
-    const c1 = { x: o.x + dx * 0.33 + nx * w1, y: o.y + dy * 0.33 + ny * w1 };
-    const c2 = { x: o.x + dx * 0.66 - nx * w2, y: o.y + dy * 0.66 - ny * w2 };
-    const pt = t => { const u = 1 - t; return {
-      x: u * u * u * o.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * tip.x,
-      y: u * u * u * o.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * tip.y }; };
-    const N = 40, W = 9 * o.k * (1 + strike * 0.9), left = [], right = [], dots = [];
-    for (let i = 0; i <= N; i++) {
-      const t = i / N, p = pt(t), q = pt(Math.min(t + 0.01, 1)), b = pt(Math.max(t - 0.01, 0));
-      let tx = q.x - b.x, ty = q.y - b.y; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
-      const w = W * Math.pow(1 - t, 0.8) + 1.6, ex = -ty * w, ey = tx * w;
-      left.push(`${(p.x + ex).toFixed(1)} ${(p.y + ey).toFixed(1)}`);
-      right.unshift(`${(p.x - ex).toFixed(1)} ${(p.y - ey).toFixed(1)}`);
-      if (i > 2 && i < N - 2 && i % 3 === 0)
-        dots.push(`<circle cx="${(p.x - ex * 0.5).toFixed(1)}" cy="${(p.y - ey * 0.5).toFixed(1)}" r="${(w * 0.34).toFixed(1)}"/>`);
-    }
-    arm.setAttribute('d', `M${left.join('L')}A1.6 1.6 0 0 1 ${right.join('L')}Z`);
-    sk.innerHTML = dots.join('');
-  };
-  let last = 0;
-  const ease = (rate, dt) => 1 - Math.pow(1 - rate, dt * 60);
-  const loop = t => {
-    const dt = Math.min((t - (last || t)) / 1000, 0.25); last = t;
-    const now = performance.now(), goal = held || over || now - downAt < 600 ? 1 : 0;
-    if (tgt) {
-      prog += (goal - prog) * ease(goal ? (strike > 0.3 ? 0.5 : 0.08) : 0.07, dt);
-      const lag = ease(strike > 0.3 ? 0.55 : 0.07, dt);
-      cur.x += (tgt.x - cur.x) * lag; cur.y += (tgt.y - cur.y) * lag;
-      if (!goal && prog < 0.01) { prog = 0; arm.setAttribute('d', ''); sk.innerHTML = ''; }
-      else draw(t / 1000);
-    }
-    strike *= Math.pow(0.92, dt * 60);
-    requestAnimationFrame(loop);
-  };
-  requestAnimationFrame(loop);
-  const aim = e => { tgt = { x: e.clientX, y: e.clientY }; if (!cur || prog < 0.05) cur = { ...tgt }; };
-  // Ink splatter + eye flare + shake where she clicks
-  const splat = (x, y) => {
-    const n = 14;
-    for (let i = 0; i < n; i++) {
-      const c = document.createElementNS(NS, 'circle'), a = Math.random() * Math.PI * 2, d = i < 4 ? 0 : 14 + Math.random() * 46;
-      const r = i < 4 ? 18 + Math.random() * 12 : 4 + Math.random() * 9;
-      c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', r);
-      c.setAttribute('fill', i % 3 ? '#0b0610' : '#1f0d2b'); c.setAttribute('stroke', '#9a6cc4'); c.setAttribute('stroke-width', '1.5'); c.setAttribute('stroke-opacity', '.7');
-      c.style.transformBox = 'fill-box'; c.style.transformOrigin = 'center';
-      inkG.appendChild(c);
-      c.animate([
-        { transform: `translate(0px,0px) scale(.2)`, opacity: 0.95 },
-        { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(1)`, opacity: 0.9, offset: 0.25 },
-        { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d + 18}px) scale(.9)`, opacity: 0 }
-      ], { duration: 1400 + Math.random() * 600, easing: 'ease-out', fill: 'forwards' }).onfinish = () => c.remove();
-    }
-  };
+  const aim = e => { ptr = tgt = { x: e.clientX, y: e.clientY }; if (!cur || prog < 0.05) cur = { ...tgt }; };
   addEventListener('pointermove', e => {
+    ptr = { x: e.clientX, y: e.clientY };
     if (e.pointerType === 'mouse') over = true;
     if (e.pointerType === 'mouse' || held) aim(e);
   });
   addEventListener('pointerdown', e => {
     held = true; downAt = performance.now(); aim(e);
-    strike = 1; flare = 1;
-    splat(e.clientX, e.clientY);
-    if (!still) app.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-2px,1px)' }, { transform: 'translate(2px,-1px)' }, { transform: 'translate(0,0)' }], { duration: 260 });
+    grab = 1; grabAt = { x: e.clientX, y: e.clientY };
   });
   for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { held = false; });
   document.addEventListener('pointerout', e => { if (!e.relatedTarget) over = false; });
