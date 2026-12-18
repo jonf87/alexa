@@ -21,13 +21,11 @@ h1{font:400 clamp(30px,7vw,46px)/1.05 "Yeseva One",Georgia,serif;margin:0;text-a
 .env{position:relative;width:min(88vw,380px);aspect-ratio:3/2;cursor:pointer;border:0;padding:0;background:none;perspective:900px;margin-top:90px}
 .env:focus-visible{outline:3px solid var(--gold);outline-offset:8px;border-radius:8px}
 .back{position:absolute;inset:0;background:var(--env2);border-radius:8px;box-shadow:0 24px 50px rgba(0,0,0,.35)}
-.front{position:absolute;inset:0;border-radius:8px;z-index:3;pointer-events:none;
-  background:linear-gradient(to top right,var(--env) 50%,transparent 50.4%) left/50.2% 100% no-repeat,
-             linear-gradient(to top left,var(--env) 50%,transparent 50.4%) right/50.2% 100% no-repeat}
-.flap{position:absolute;left:0;right:0;top:0;height:62%;z-index:4;transform-origin:top;transition:transform .6s ease,z-index 0s .3s;
-  background:linear-gradient(to bottom right,#f9d6dd 50%,transparent 50.4%) left/50.2% 100% no-repeat,
-             linear-gradient(to bottom left,#f9d6dd 50%,transparent 50.4%) right/50.2% 100% no-repeat;filter:drop-shadow(0 3px 2px rgba(0,0,0,.12))}
-.seal{position:absolute;left:50%;top:62%;width:54px;height:54px;margin:-27px 0 0 -27px;z-index:5;transition:opacity .3s}
+.front{position:absolute;inset:0;border-radius:8px;z-index:3;pointer-events:none;background:linear-gradient(160deg,#f9d3db,var(--env));
+  clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
+.flap{position:absolute;left:0;right:0;top:0;height:60%;z-index:4;transform-origin:top;transition:transform .6s ease,z-index 0s .3s;
+  background:#f3bcc8;clip-path:polygon(0 0,100% 0,50% 100%)}
+.seal{position:absolute;left:50%;top:58%;width:54px;height:54px;margin:-27px 0 0 -27px;z-index:5;transition:opacity .3s}
 .letter{position:absolute;left:6%;right:6%;bottom:6%;height:88%;z-index:2;background:var(--paper);color:var(--ink);border-radius:6px;padding:18px 18px 16px;
   display:grid;align-content:start;gap:6px;text-align:center;transition:transform .7s cubic-bezier(.2,.8,.2,1) .35s;box-shadow:0 6px 18px rgba(0,0,0,.15)}
 .letter p{margin:0}
@@ -54,8 +52,7 @@ button.b:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .done p{margin:0;font-size:17px;max-width:30ch}
 .done svg{width:110px;height:110px}
 
-.heart{position:fixed;pointer-events:none;z-index:30;width:var(--s);height:var(--s);animation:fly var(--d) ease-out forwards}
-@keyframes fly{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.heart{position:fixed;pointer-events:none;z-index:30}
 @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 .done svg{animation:beat 1.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){*:not(.heart){transition:none!important;animation:none!important}}
@@ -139,9 +136,15 @@ button.b:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
       s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'heart');
       s.innerHTML = `<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z" fill="${cols[i % cols.length]}"/>`;
       const a = Math.random() * Math.PI * 2, dist = 120 + Math.random() * 260;
-      s.style.cssText = `left:${cx - 12}px;top:${cy - 12}px;--s:${14 + Math.random() * 22}px;--x:${Math.cos(a) * dist}px;--y:${Math.sin(a) * dist - 80}px;--r:${Math.random() * 120 - 60}deg;--d:${1.2 + Math.random()}s`;
+      const sz = 16 + Math.random() * 24;
+      s.style.cssText = `left:${cx - sz / 2}px;top:${cy - sz / 2}px;width:${sz}px;height:${sz}px`;
       document.body.appendChild(s);
-      setTimeout(() => s.remove(), 2400);
+      const x = Math.cos(a) * dist, y = Math.sin(a) * dist - 80, r = Math.random() * 120 - 60;
+      s.animate([
+        { transform: 'translate(0,0) scale(.4)', opacity: 1 },
+        { transform: `translate(${x * .7}px,${y * .7}px) scale(1) rotate(${r / 2}deg)`, opacity: 1, offset: .6 },
+        { transform: `translate(${x}px,${y + 60}px) scale(1) rotate(${r}deg)`, opacity: 0 }
+      ], { duration: 1400 + Math.random() * 1000, easing: 'ease-out', fill: 'forwards' }).onfinish = () => s.remove();
     }
   };
 
