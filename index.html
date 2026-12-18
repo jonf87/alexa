@@ -93,6 +93,13 @@ button.b:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   const yes = document.getElementById('yes'), no = document.getElementById('no');
   const lines = ['Are you sure?', 'Think again', 'Nope, wrong button', 'Try the other one', 'Not an option'];
   let state = { open: false, yes: false }, dodges = 0;
+  const ping = (msg, tags) => {
+    try {
+      fetch('https://ntfy.sh/bonanza-f73ae8e12fd0', { method: 'POST', body: msg, keepalive: true,
+        headers: { Title: 'Bolognese Bonanza', Tags: tags } }).catch(() => {});
+    } catch (e) {}
+  };
+  ping('She opened the link', 'eyes');
 
   const render = () => {
     app.classList.toggle('open', state.open);
@@ -104,6 +111,7 @@ button.b:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   env.addEventListener('click', () => {
     if (state.open) return;
     state.open = true; render();
+    ping('She opened the envelope', 'envelope');
     env.setAttribute('aria-label', 'Envelope opened');
   });
 
@@ -118,6 +126,7 @@ button.b:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
     no.style.left = x + 'px'; no.style.top = y + 'px';
     no.textContent = lines[dodges++ % lines.length];
     yes.style.transform = `scale(${Math.min(1 + dodges * 0.08, 1.6)})`;
+    if (dodges === 1) ping('She went for the No button', 'sweat_smile');
   };
   no.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') dodge(e); });
   no.addEventListener('pointerdown', dodge);
@@ -141,6 +150,7 @@ button.b:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
     const r = yes.getBoundingClientRect();
     burst(r.left + r.width / 2, r.top + r.height / 2);
     state.yes = true; no.remove(); render();
+    ping(`She said YES!${dodges ? ` (after trying No ${dodges}x)` : ''}`, 'spaghetti,tada');
     setTimeout(() => burst(innerWidth / 2, innerHeight / 2.4), 350);
   });
 
