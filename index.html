@@ -66,7 +66,7 @@ html,body{touch-action:none}
 </style>
 </head>
 <body>
-<svg id="reach" class="reach" aria-hidden="true"><g id="ink"></g><path id="arm" fill="#1d3125"/><g id="sk" fill="#8fa383" opacity=".6"></g></svg>
+<svg id="reach" class="reach" aria-hidden="true"><g id="ink"></g><path id="arm" fill="#2f4d3a"/><g id="sk" fill="#8fa383" opacity=".6"></g></svg>
 <main id="app">
   <h1 id="title">You've got mail</h1>
   <button class="env" id="env" aria-label="Open the envelope">
@@ -232,15 +232,15 @@ html,body{touch-action:none}
     const p = 'b' + bi;
     svg.setAttribute('viewBox', '0 0 200 200');
     svg.innerHTML = `<defs>
-      <radialGradient id="${p}hg" cx=".42" cy=".28" r=".8"><stop offset="0" stop-color="#86a47c"/><stop offset=".45" stop-color="#36533f"/><stop offset="1" stop-color="#0b1610"/></radialGradient>
+      <radialGradient id="${p}hg" cx=".42" cy=".28" r=".8"><stop offset="0" stop-color="#9cc290"/><stop offset=".5" stop-color="#4a7457"/><stop offset="1" stop-color="#1c3226"/></radialGradient>
       <linearGradient id="${p}fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f6049"/><stop offset=".6" stop-color="#4f735a"/><stop offset="1" stop-color="#263b2d"/></linearGradient>
-      <radialGradient id="${p}eg"><stop offset="0" stop-color="#fff2a8"/><stop offset=".35" stop-color="#ffab1f"/><stop offset="1" stop-color="#c8140a"/></radialGradient>
+      <radialGradient id="${p}eg"><stop offset="0" stop-color="#fffbd0"/><stop offset=".5" stop-color="#ffe066"/><stop offset="1" stop-color="#e0a326"/></radialGradient>
       <filter id="${p}sk" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="4" result="n"/>
         <feColorMatrix in="n" values="0 0 0 0 .03  0 0 0 0 .07  0 0 0 0 .05  1.9 0 0 0 -.82" result="sp"/><feComposite in="sp" in2="SourceGraphic" operator="in" result="s2"/>
         <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="s2"/></feMerge></filter>
-      <filter id="${p}gl" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="${p}gl" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     </defs>
-    <g class="bk" fill="#18291f" stroke="#5f7f62" stroke-opacity=".35" stroke-width=".6"></g><g class="bks" fill="#7f9474" opacity=".55"></g>
+    <g class="bk" fill="#2a4535" stroke="#5f7f62" stroke-opacity=".35" stroke-width=".6"></g><g class="bks" fill="#7f9474" opacity=".55"></g>
     <g filter="url(#${p}sk)">
       <path d="M60 98C46 76 44 40 64 20 80 4 118 0 136 16c20 18 20 58 4 82-14 16-66 16-80 0z" fill="url(#${p}hg)" stroke="#9fbf93" stroke-opacity=".3" stroke-width=".8"/>
       <g fill="none" stroke="#07100b" stroke-width="1.2" stroke-linecap="round" opacity=".35">
@@ -251,18 +251,19 @@ html,body{touch-action:none}
     </g>
     <ellipse cx="86" cy="28" rx="11" ry="4.5" fill="#d6ead0" opacity=".2" transform="rotate(-32 86 28)"/>
     <ellipse cx="113" cy="21" rx="4" ry="2" fill="#d6ead0" opacity=".22" transform="rotate(20 113 21)"/>
-    <ellipse cx="82" cy="83" rx="15" ry="10" fill="#030705"/><ellipse cx="118" cy="83" rx="15" ry="10" fill="#030705"/>
-    <g class="eyes" filter="url(#${p}gl)">
-      <path d="M69 80Q82 71 96 85Q82 91 69 80Z" fill="url(#${p}eg)"/><path d="M131 80Q118 71 104 85Q118 91 131 80Z" fill="url(#${p}eg)"/>
-      <circle cx="77" cy="50" r="2.4" fill="#ff5a1f"/><circle cx="123" cy="50" r="2.4" fill="#ff5a1f"/>
+    <ellipse cx="82" cy="80" rx="13" ry="12" fill="#0b1610" opacity=".55"/><ellipse cx="118" cy="80" rx="13" ry="12" fill="#0b1610" opacity=".55"/>
+    <g class="eyes" filter="url(#${p}gl)"><circle cx="77" cy="50" r="3" fill="#ffd45a"/><circle cx="123" cy="50" r="3" fill="#ffd45a"/></g>
+    <g fill="#1a0f05"><circle cx="77" cy="50" r="1.3"/><circle cx="123" cy="50" r="1.3"/></g>
+    <g class="me">
+      <g filter="url(#${p}gl)"><circle cx="82" cy="80" r="10" fill="url(#${p}eg)"/><circle cx="118" cy="80" r="10" fill="url(#${p}eg)"/></g>
+      <g class="fl" filter="url(#${p}gl)" opacity="0"><circle cx="82" cy="80" r="13" fill="#fff4a0"/><circle cx="118" cy="80" r="13" fill="#fff4a0"/></g>
+      <g class="pu"><circle cx="82" cy="80.5" r="5" fill="#140c04"/><circle cx="118" cy="80.5" r="5" fill="#140c04"/>
+        <circle cx="84" cy="78" r="1.8" fill="#fff"/><circle cx="120" cy="78" r="1.8" fill="#fff"/><circle cx="80.5" cy="82.5" r=".8" fill="#fff" opacity=".8"/><circle cx="116.5" cy="82.5" r=".8" fill="#fff" opacity=".8"/></g>
     </g>
-    <g class="fl" filter="url(#${p}gl)" opacity="0"><ellipse cx="82" cy="82" rx="17" ry="9" fill="#ff2a12"/><ellipse cx="118" cy="82" rx="17" ry="9" fill="#ff2a12"/><circle cx="77" cy="50" r="5" fill="#ff2a12"/><circle cx="123" cy="50" r="5" fill="#ff2a12"/></g>
-    <g class="pu" fill="#120202"><ellipse cx="83.5" cy="82" rx="1.6" ry="5.2"/><ellipse cx="116.5" cy="82" rx="1.6" ry="5.2"/><ellipse cx="77" cy="50" rx=".7" ry="1.8"/><ellipse cx="123" cy="50" rx=".7" ry="1.8"/></g>
-    <path d="M64 72Q80 60 99 76L97 80Q81 68 67 78Z" fill="#07100b"/><path d="M136 72Q120 60 101 76L103 80Q119 68 133 78Z" fill="#07100b"/>
-    <ellipse cx="100" cy="99" rx="30" ry="9" fill="#08120c"/><g class="fc" fill="url(#${p}fg)" stroke="#0a140e" stroke-opacity=".7" stroke-width=".7"></g><g class="fcs" fill="#a3b896" opacity=".5"></g>`;
+<ellipse cx="100" cy="99" rx="26" ry="6" fill="#1c3226" opacity=".8"/><g class="fc" fill="url(#${p}fg)" stroke="#0a140e" stroke-opacity=".7" stroke-width=".7"></g><g class="fcs" fill="#a3b896" opacity=".5"></g>`;
     const q = c => svg.querySelector(c);
     const mk = (g, k) => (k ? FACE : BACK).map(() => g.appendChild(document.createElementNS(NS, 'path')));
-    return { svg, bk: mk(q('.bk'), 0), fc: mk(q('.fc'), 1), bks: q('.bks'), fcs: q('.fcs'), pu: q('.pu'), eyes: q('.eyes'), fl: q('.fl') };
+    return { svg, bk: mk(q('.bk'), 0), fc: mk(q('.fc'), 1), bks: q('.bks'), fcs: q('.fcs'), pu: q('.pu'), eyes: q('.eyes'), fl: q('.fl'), me: q('.me') };
   });
   let ptr = null, flare = 0;
   addEventListener('pointermove', e => { ptr = { x: e.clientX, y: e.clientY }; });
@@ -282,11 +283,13 @@ html,body{touch-action:none}
       let ox = 0, oy = 0;
       if (ptr) {
         const dx = ptr.x - (r.left + r.width / 2), dy = ptr.y - (r.top + r.height * 0.41), d = Math.hypot(dx, dy) || 1;
-        ox = dx / d * 2.2; oy = dy / d * 1.4;
+        ox = dx / d * 3; oy = dy / d * 2.5;
       }
       b.pu.setAttribute('transform', `translate(${ox.toFixed(2)} ${oy.toFixed(2)})`);
       b.eyes.setAttribute('opacity', Math.min(1, 0.86 + 0.14 * Math.sin(time * 2.3) + flare).toFixed(2));
-      b.fl.setAttribute('opacity', flare.toFixed(2));
+      b.fl.setAttribute('opacity', (flare * 0.7).toFixed(2));
+      const bp = (time % 4.3) / 4.3, lid = still ? 1 : (bp > 0.96 ? Math.abs(bp - 0.98) / 0.02 * 0.9 + 0.1 : 1), wide = 1 + flare * 0.25;
+      b.me.setAttribute('transform', `translate(100 80) scale(${wide.toFixed(3)} ${(lid * wide).toFixed(3)}) translate(-100 -80)`);
       b.pu.setAttribute('transform', `translate(${ox.toFixed(2)} ${oy.toFixed(2)})`);
     }
     flare *= 0.94;
@@ -367,7 +370,7 @@ html,body{touch-action:none}
     held = true; downAt = performance.now(); aim(e);
     strike = 1; flare = 1;
     splat(e.clientX, e.clientY);
-    if (!still) app.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-5px,3px)' }, { transform: 'translate(4px,-3px)' }, { transform: 'translate(-2px,1px)' }, { transform: 'translate(0,0)' }], { duration: 260 });
+    if (!still) app.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-2px,1px)' }, { transform: 'translate(2px,-1px)' }, { transform: 'translate(0,0)' }], { duration: 260 });
   });
   for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { held = false; });
   document.addEventListener('pointerout', e => { if (!e.relatedTarget) over = false; });
